@@ -179,5 +179,5 @@ Server errors have this shape. Nonconforming error bodies remain bounded and red
 
 Non-2xx responses become `APIError`; reflected access and upload tokens are redacted from both its
 message and code. The successful body limit defaults to 16 MiB and the error body limit is fixed at
-64 KiB. JSON and raw request bodies default to 16 MiB. Plain-text responses must be valid UTF-8. An
+64 KiB. JSON and raw request bodies default to 16 MiB. Successful JSON and text responses must be valid UTF-8. An
 oversized or structurally inconsistent response is never returned as a successful result.

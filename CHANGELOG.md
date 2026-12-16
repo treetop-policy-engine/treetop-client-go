@@ -7,6 +7,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Reject invalid UTF-8 in successful JSON and OpenAPI responses before
+  decoding identifiers. Send valid UTF-8 from servers and proxies.
+- Require a hostname even when a port is present. Avoid echoing malformed
+  base URLs in configuration errors.
+
 ## [0.5.0] - 2026-12-16
 
 ### Breaking changes

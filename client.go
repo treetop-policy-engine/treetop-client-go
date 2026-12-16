@@ -120,12 +120,12 @@ func (c *Client) userPoliciesEndpoint(user string) (*url.URL, error) {
 func parseBaseURL(value string) (*url.URL, error) {
 	parsed, err := url.Parse(strings.TrimSpace(value))
 	if err != nil {
-		return nil, &ConfigurationError{Message: "invalid base URL: " + err.Error()}
+		return nil, &ConfigurationError{Message: "invalid base URL"}
 	}
 	if parsed.Scheme != "http" && parsed.Scheme != "https" {
 		return nil, &ConfigurationError{Message: "base URL scheme must be http or https"}
 	}
-	if parsed.Host == "" || parsed.Opaque != "" {
+	if parsed.Hostname() == "" || parsed.Opaque != "" {
 		return nil, &ConfigurationError{Message: "base URL must include a host"}
 	}
 	if parsed.User != nil {

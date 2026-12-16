@@ -65,12 +65,13 @@ func FuzzEntityTypeJSON(f *testing.F) {
 
 func FuzzBaseURL(f *testing.F) {
 	f.Add("https://example.com")
+	f.Add("https://:443")
 	f.Add("http://localhost:9999/prefix")
 	f.Add("https://user:secret@example.com")
 	f.Fuzz(func(t *testing.T, input string) {
 		parsed, err := parseBaseURL(input)
 		if err == nil {
-			if parsed.Host == "" || parsed.User != nil || parsed.RawQuery != "" || parsed.Fragment != "" {
+			if parsed.Hostname() == "" || parsed.User != nil || parsed.RawQuery != "" || parsed.Fragment != "" {
 				t.Fatalf("successful parse violated base URL invariants: %s", parsed)
 			}
 		}
