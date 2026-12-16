@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-16
+
 ### Breaking changes
 
 - Raise the minimum Go toolchain to 1.26.12. On the Go 1.27 line, use 1.27.5
@@ -14,7 +16,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- Update govulncheck to v1.11.0. The module still uses only the standard library.
+- Update govulncheck to v1.11.0 and verify the current contract against
+  the REST 0.4.0 image by digest. The module still uses only the standard library.
 
 ## [0.4.0] - 2026-11-25
 
@@ -135,7 +138,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Refuse credentials over remote plaintext HTTP by default, omit access credentials from public
   probes and OpenAPI retrieval, deny redirects, and redact reflected credentials from API errors.
 
-[Unreleased]: https://github.com/treetop-policy-engine/treetop-client-go/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/treetop-policy-engine/treetop-client-go/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/treetop-policy-engine/treetop-client-go/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/treetop-policy-engine/treetop-client-go/compare/v0.3.1...v0.4.0
 [0.2.0]: https://github.com/treetop-policy-engine/treetop-client-go/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/treetop-policy-engine/treetop-client-go/compare/v0.0.1...v0.1.0

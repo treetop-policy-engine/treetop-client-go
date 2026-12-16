@@ -1,10 +1,12 @@
 # Migration guide
 
-## December Go toolchain update
+## Go client 0.5.0 with REST 0.4.0
 
-Use Go 1.26.12 or later on the 1.26 line, or Go 1.27.5 or later. Rebuild
-applications to pick up the MIME and HTTP security fixes. No client API changes
-are required.
+Update Go to 1.26.12 or later on the 1.26 line, or to 1.27.5 or later.
+Run `go get github.com/treetop-policy-engine/treetop-client-go@v0.5.0` and
+rebuild the application for the MIME and HTTP security fixes. The client API
+and JSON contract are unchanged.
+Rebuild and re-sign policy archives with Bundle CLI 0.5.0 before upgrading REST.
 
 ## Go client 0.4.0 with REST 0.3.0
 
