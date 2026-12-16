@@ -7,6 +7,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Breaking changes
+
+- Raise the minimum Go toolchain to 1.26.12. On the Go 1.27 line, use 1.27.5
+  or later. Rebuild applications to pick up the standard library security fixes.
+
+### Changed
+
+- Update govulncheck to v1.11.0. The module still uses only the standard library.
+
 ## [0.4.0] - 2026-11-25
 
 ### Changed
