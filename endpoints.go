@@ -45,7 +45,7 @@ func (c *Client) OpenAPI(ctx context.Context) (json.RawMessage, error) {
 	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
 		return nil, c.apiError(response, nil)
 	}
-	body, err := readBounded(response, c.maxResponseBytes)
+	body, err := c.readJSON(response)
 	if err != nil {
 		return nil, err
 	}

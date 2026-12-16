@@ -65,11 +65,24 @@ func (c *Client) send(ctx context.Context, spec requestSpec) (*http.Response, er
 	return response, nil
 }
 
+// encoding/json silently replaces invalid UTF-8 in strings. Validate the
+// bounded bytes before decoding IDs or returning raw JSON.
+func (c *Client) readJSON(response *http.Response) ([]byte, error) {
+	body, err := readBounded(response, c.maxResponseBytes)
+	if err != nil {
+		return nil, err
+	}
+	if !utf8.Valid(body) {
+		return nil, &InvalidResponseError{Message: "successful JSON response is not valid UTF-8"}
+	}
+	return body, nil
+}
+
 func (c *Client) decodeJSON(response *http.Response, target any, uploadToken *UploadToken) error {
 	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
 		return c.apiError(response, uploadToken)
 	}
-	body, err := readBounded(response, c.maxResponseBytes)
+	body, err := c.readJSON(response)
 	if err != nil {
 		return err
 	}

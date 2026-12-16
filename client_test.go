@@ -352,3 +352,32 @@ func TestTextResponseRejectsInvalidUTF8(t *testing.T) {
 		t.Fatalf("got %T %v, want UTF-8 InvalidResponseError", err, err)
 	}
 }
+
+func TestMalformedBaseURLDoesNotEchoInput(t *testing.T) {
+	for _, raw := range []string{"https://:443", "https://user:private@example.com/%zz"} {
+		_, err := New(raw)
+		var config *ConfigurationError
+		if !errors.As(err, &config) || strings.Contains(err.Error(), "private") {
+			t.Fatal("expected a redacted configuration error")
+		}
+	}
+}
+
+func TestJSONResponseRejectsInvalidUTF8(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, "{\"value\":\"\xff\"}")
+	}))
+	defer server.Close()
+	client, err := New(server.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, versionErr := client.Version(context.Background())
+	_, documentErr := client.OpenAPI(context.Background())
+	for _, err := range []error{versionErr, documentErr} {
+		var invalid *InvalidResponseError
+		if !errors.As(err, &invalid) || !strings.Contains(invalid.Message, "UTF-8") {
+			t.Fatalf("expected UTF-8 error, got %v", err)
+		}
+	}
+}
