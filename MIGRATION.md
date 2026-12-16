@@ -1,5 +1,11 @@
 # Migration guide
 
+## December Go toolchain update
+
+Use Go 1.26.12 or later on the 1.26 line, or Go 1.27.5 or later. Rebuild
+applications to pick up the MIME and HTTP security fixes. No client API changes
+are required.
+
 ## Go client 0.4.0 with REST 0.3.0
 
 Upgrade with `go get github.com/treetop-policy-engine/treetop-client-go@v0.4.0`.
