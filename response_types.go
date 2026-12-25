@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
+	"strings"
 	"time"
 )
 
@@ -260,8 +261,8 @@ func validateAuthorizeResponseStructure[T any](response *AuthorizeResponse[T], e
 	if len(response.Results) != expectedResults {
 		return &InvalidResponseError{Message: fmt.Sprintf("authorize returned %d results for %d requests", len(response.Results), expectedResults)}
 	}
-	if response.Version.Hash == "" || response.Version.LoadedAt.IsZero() {
-		return &InvalidResponseError{Message: "authorize response is missing its policy version"}
+	if err := response.Version.validateResponse("authorize response"); err != nil {
+		return err
 	}
 	successes := 0
 	for position := range response.Results {
@@ -301,7 +302,7 @@ func validateDecision(value any, batchVersion PolicyVersion, index int) error {
 		}
 		switch decision.Decision {
 		case DecisionAllow:
-			if decision.PolicyID == "" {
+			if strings.TrimSpace(decision.PolicyID) == "" {
 				return decisionMismatch(index, "Allow decision has no matching policy ID")
 			}
 		case DecisionDeny:

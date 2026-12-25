@@ -1,11 +1,15 @@
 # Migration guide
 
-## Unreleased upload token validation
+## Unreleased credential and response validation
 
 Supply the exact nonempty printable ASCII token issued by the server.
 Remove any padding or file terminator when reading it from configuration.
 Replace credentials containing tabs, control bytes or non-ASCII text.
 Internal spaces remain valid. Invalid input fails locally before any upload.
+
+Ensure server responses and fixtures use nonblank policy and schema hashes,
+brief Allow policy IDs and detailed permit Cedar IDs. Keep brief Deny IDs
+exactly empty. Reject access if response validation fails.
 
 ## Go client 0.5.0 with REST 0.4.0
 

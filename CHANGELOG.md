@@ -16,6 +16,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **Breaking change.** Reject blank policy and schema hashes, brief Allow policy IDs, and detailed
+  permit Cedar IDs. Supply nonblank metadata in servers and test fixtures.
 - Reject invalid UTF-8 in successful JSON and OpenAPI responses before
   decoding identifiers. Send valid UTF-8 from servers and proxies.
 - Require a hostname even when a port is present. Avoid echoing malformed
