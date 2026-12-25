@@ -7,6 +7,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Security
+
+- **Breaking change.** Reject padded, non-ASCII and control-containing
+  upload tokens before transport. Pass the server-issued token exactly,
+  without surrounding whitespace. Internal ASCII spaces remain valid.
+  This keeps header normalization from changing the value used for redaction.
+
 ### Fixed
 
 - Reject invalid UTF-8 in successful JSON and OpenAPI responses before

@@ -58,10 +58,10 @@ type UploadToken struct {
 	value []byte
 }
 
-// NewUploadToken validates that value is a non-empty HTTP header field value.
+// NewUploadToken requires nonempty printable ASCII without surrounding whitespace.
 func NewUploadToken(value string) (UploadToken, error) {
-	if value == "" || !validHeaderValue(value) {
-		return UploadToken{}, &ValidationError{Field: "upload token", Rule: "must be non-empty and contain only valid HTTP header characters"}
+	if err := validateUploadToken(value); err != nil {
+		return UploadToken{}, err
 	}
 	return UploadToken{value: []byte(value)}, nil
 }
@@ -89,8 +89,19 @@ func (t *UploadToken) Destroy() {
 }
 
 func (t UploadToken) validate() error {
-	if t.exposed() == "" || !validHeaderValue(t.exposed()) {
-		return &ValidationError{Field: "upload token", Rule: "must be non-empty and contain only valid HTTP header characters"}
+	return validateUploadToken(t.exposed())
+}
+
+// HTTP field normalization must not change the bytes used for error redaction.
+func validateUploadToken(value string) error {
+	const rule = "must be nonempty printable ASCII without surrounding whitespace"
+	if value == "" || strings.TrimSpace(value) != value {
+		return &ValidationError{Field: "upload token", Rule: rule}
+	}
+	for i := 0; i < len(value); i++ {
+		if value[i] < ' ' || value[i] > '~' {
+			return &ValidationError{Field: "upload token", Rule: rule}
+		}
 	}
 	return nil
 }

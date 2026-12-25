@@ -10,6 +10,9 @@ version field. Schema revisions use the distinct `SchemaVersion` type with
 required `hash` and `loaded_at`. REST and Core version strings report package
 versions without Git descriptions or a `v` prefix.
 
+Upload tokens must contain nonempty printable ASCII without leading or
+trailing whitespace. The client rejects invalid tokens before sending a request.
+
 ## Endpoint mapping
 
 | Method | Path | Go method | Result |
