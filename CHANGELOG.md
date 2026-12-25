@@ -7,8 +7,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Security
+
+- **Breaking change.** Reject padded, non-ASCII and control-containing
+  upload tokens before transport. Pass the server-issued token exactly,
+  without surrounding whitespace. Internal ASCII spaces remain valid.
+  This keeps header normalization from changing the value used for redaction.
+
 ### Fixed
 
+- **Breaking change.** Reject blank policy and schema hashes, brief Allow policy IDs, and detailed
+  permit Cedar IDs. Supply nonblank metadata in servers and test fixtures.
 - Reject invalid UTF-8 in successful JSON and OpenAPI responses before
   decoding identifiers. Send valid UTF-8 from servers and proxies.
 - Require a hostname even when a port is present. Avoid echoing malformed

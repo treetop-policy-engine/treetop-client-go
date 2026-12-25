@@ -53,3 +53,14 @@ func TestDestroyOverwritesOwnedBytes(t *testing.T) {
 		}
 	}
 }
+
+func TestUploadTokenRejectsAmbiguousHeaderValues(t *testing.T) {
+	for _, value := range []string{"", " ", " token", "token ", "a\tb", "bad\nheader", "a\x7f", "café", "\xff"} {
+		if _, err := NewUploadToken(value); err == nil {
+			t.Error("constructor accepted an invalid upload token")
+		}
+		if err := (UploadToken{value: []byte(value)}).validate(); err == nil {
+			t.Error("uploader accepted an invalid upload token")
+		}
+	}
+}

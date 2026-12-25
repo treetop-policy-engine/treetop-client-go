@@ -246,3 +246,30 @@ func TestExplicitZeroBatchLimitRejectsNonemptyBatches(t *testing.T) {
 		t.Fatal("zero batch limit treated as unlimited")
 	}
 }
+
+func TestBlankVersionHashes(t *testing.T) {
+	input := `{"hash":" \u2003","loaded_at":"` + testLoadedAt + `","label_set":null,"generation":1}`
+	for _, target := range []any{new(PolicyVersion), new(SchemaVersion)} {
+		var invalid *InvalidResponseError
+		if err := json.Unmarshal([]byte(input), target); !errors.As(err, &invalid) {
+			t.Errorf("%T accepted a blank hash or returned the wrong error: %v", target, err)
+		}
+	}
+}
+
+func TestBlankAuthorizationIDs(t *testing.T) {
+	var version PolicyVersion
+	if err := json.Unmarshal([]byte(`{"hash":"abc","loaded_at":"`+testLoadedAt+`","label_set":null,"generation":1}`), &version); err != nil {
+		t.Fatal(err)
+	}
+	for _, decision := range []any{
+		AuthorizeDecisionBrief{Decision: DecisionAllow, PolicyID: " \u2003", Version: version},
+		AuthorizeDecisionBrief{Decision: DecisionDeny, PolicyID: " ", Version: version},
+		AuthorizeDecisionDetailed{Decision: DecisionAllow, Policies: []PermitPolicy{{Literal: "permit();", JSON: json.RawMessage("{}"), CedarID: "\u2003"}}, Version: version},
+	} {
+		var invalid *InvalidResponseError
+		if err := validateDecision(decision, version, 0); !errors.As(err, &invalid) {
+			t.Errorf("%T accepted invalid ID or returned the wrong error: %v", decision, err)
+		}
+	}
+}

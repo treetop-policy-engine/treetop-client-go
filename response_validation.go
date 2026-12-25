@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -88,14 +89,14 @@ func (v *SchemaVersion) UnmarshalJSON(data []byte) error {
 }
 
 func (v SchemaVersion) validateResponse(field string) error {
-	if v.Hash == "" || v.LoadedAt.IsZero() {
+	if strings.TrimSpace(v.Hash) == "" || v.LoadedAt.IsZero() {
 		return invalidResponse(field + " requires hash and loaded_at")
 	}
 	return nil
 }
 
 func (v PolicyVersion) validateResponse(field string) error {
-	if v.Hash == "" || v.LoadedAt.IsZero() {
+	if strings.TrimSpace(v.Hash) == "" || v.LoadedAt.IsZero() {
 		return invalidResponse(field + " is missing its hash or load timestamp")
 	}
 	return nil
@@ -138,7 +139,7 @@ func (v *VersionInfo) UnmarshalJSON(data []byte) error {
 
 func (p PermitPolicy) validateResponse(index int) error {
 	var policyObject map[string]json.RawMessage
-	if p.Literal == "" || p.CedarID == "" || json.Unmarshal(p.JSON, &policyObject) != nil || policyObject == nil {
+	if p.Literal == "" || strings.TrimSpace(p.CedarID) == "" || json.Unmarshal(p.JSON, &policyObject) != nil || policyObject == nil {
 		return invalidResponse(fmt.Sprintf("matching policy %d is incomplete", index))
 	}
 	return nil
