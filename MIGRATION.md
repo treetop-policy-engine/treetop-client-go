@@ -11,6 +11,10 @@ Ensure server responses and fixtures use nonblank policy and schema hashes,
 brief Allow policy IDs and detailed permit Cedar IDs. Keep brief Deny IDs
 exactly empty. Reject access if response validation fails.
 
+Send exactly one payload on each authorization item. Omit `error` for
+success and `result` for failure. Remove duplicate payload keys and null
+placeholders from servers, proxies and fixtures.
+
 ## Go client 0.5.0 with REST 0.4.0
 
 Update Go to 1.26.12 or later on the 1.26 line, or to 1.27.5 or later.

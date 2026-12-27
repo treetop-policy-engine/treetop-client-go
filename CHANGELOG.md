@@ -9,6 +9,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Security
 
+- **Breaking change.** Reject null or repeated authorization payload fields.
+  Send `result` only for success and `error` only for failure. Decode the
+  status and payload together with the item index and ID in a single pass.
 - **Breaking change.** Reject padded, non-ASCII and control-containing
   upload tokens before transport. Pass the server-issued token exactly,
   without surrounding whitespace. Internal ASCII spaces remain valid.

@@ -160,6 +160,25 @@ func TestAllUploadRepresentations(t *testing.T) {
 	}
 }
 
+func TestIsAllowedRejectsAllowWithNullError(t *testing.T) {
+	version := `{"hash":"abc","loaded_at":"` + testLoadedAt + `","label_set":null,"generation":0}`
+	server := httptest.NewServer(http.HandlerFunc(func(response http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(response, `{"results":[{"index":0,"status":"success","error":null,
+          "result":{"decision":"Allow","policy_id":"p","version":`+version+`}}],
+          "version":`+version+`,"successful":1,"failed":0}`)
+	}))
+	defer server.Close()
+	client, err := New(server.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	allowed, err := client.IsAllowed(context.Background(), testRequest(t))
+	var invalid *InvalidResponseError
+	if allowed || !errors.As(err, &invalid) {
+		t.Fatalf("got allowed=%t, err=%T, want false and *InvalidResponseError", allowed, err)
+	}
+}
+
 func TestIsAllowedReturnsEvaluationError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(response http.ResponseWriter, _ *http.Request) {
 		_, _ = io.WriteString(response, `{"results":[{"index":0,"status":"failed","error":"invalid entity"}],"version":{"hash":"abc","loaded_at":"`+testLoadedAt+`","label_set":null,"generation":0},"successful":0,"failed":1}`)
