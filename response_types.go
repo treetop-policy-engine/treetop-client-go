@@ -123,36 +123,60 @@ func (r BatchResult[T]) MarshalJSON() ([]byte, error) {
 	}
 }
 
-// UnmarshalJSON validates the tagged result shape while decoding it.
-func (r *BatchResult[T]) UnmarshalJSON(data []byte) error {
-	var wire struct {
-		Status BatchStatus     `json:"status"`
-		Result json.RawMessage `json:"result"`
-		Error  *string         `json:"error"`
+// batchPayload distinguishes an omitted field from explicit null. A pointer
+// field alone would turn both into nil and allow contradictory payloads.
+type batchPayload[T any] struct {
+	value *T
+}
+
+func (p *batchPayload[T]) UnmarshalJSON(data []byte) error {
+	if p.value != nil {
+		return invalidResponse("duplicate batch payload")
 	}
+	if err := json.Unmarshal(data, &p.value); err != nil {
+		return err
+	}
+	if p.value == nil {
+		return invalidResponse("batch payload must not be null")
+	}
+	return nil
+}
+
+type batchResultWire[T any] struct {
+	Status BatchStatus          `json:"status"`
+	Result batchPayload[T]      `json:"result"`
+	Error  batchPayload[string] `json:"error"`
+}
+
+func (w batchResultWire[T]) outcome() (BatchResult[T], error) {
+	switch w.Status {
+	case BatchStatusSuccess:
+		if w.Result.value == nil || w.Error.value != nil {
+			return BatchResult[T]{}, invalidResponse("successful batch result has an invalid payload")
+		}
+		return BatchResult[T]{Status: BatchStatusSuccess, Result: w.Result.value}, nil
+	case BatchStatusFailed:
+		if w.Result.value != nil || w.Error.value == nil {
+			return BatchResult[T]{}, invalidResponse("failed batch result has an invalid payload")
+		}
+		return BatchResult[T]{Status: BatchStatusFailed, Error: *w.Error.value}, nil
+	default:
+		return BatchResult[T]{}, invalidResponse("unknown batch result status")
+	}
+}
+
+// UnmarshalJSON requires exactly one non-null payload matching the status.
+func (r *BatchResult[T]) UnmarshalJSON(data []byte) error {
+	var wire batchResultWire[T]
 	if err := json.Unmarshal(data, &wire); err != nil {
 		return err
 	}
-	switch wire.Status {
-	case BatchStatusSuccess:
-		if len(wire.Result) == 0 || bytes.Equal(wire.Result, []byte("null")) || wire.Error != nil {
-			return &InvalidResponseError{Message: "successful batch result has an invalid payload"}
-		}
-		var result T
-		if err := json.Unmarshal(wire.Result, &result); err != nil {
-			return err
-		}
-		*r = BatchResult[T]{Status: BatchStatusSuccess, Result: &result}
-		return nil
-	case BatchStatusFailed:
-		if len(wire.Result) != 0 || wire.Error == nil {
-			return &InvalidResponseError{Message: "failed batch result has an invalid payload"}
-		}
-		*r = BatchResult[T]{Status: BatchStatusFailed, Error: *wire.Error}
-		return nil
-	default:
-		return &InvalidResponseError{Message: fmt.Sprintf("unknown batch result status %q", wire.Status)}
+	result, err := wire.outcome()
+	if err != nil {
+		return err
 	}
+	*r = result
+	return nil
 }
 
 // IndexedResult is one authorization result in original batch order.
@@ -186,6 +210,7 @@ func (r IndexedResult[T]) MarshalJSON() ([]byte, error) {
 // UnmarshalJSON decodes the flattened indexed result.
 func (r *IndexedResult[T]) UnmarshalJSON(data []byte) error {
 	var wire struct {
+		batchResultWire[T]
 		Index *int    `json:"index"`
 		ID    *string `json:"id"`
 	}
@@ -195,8 +220,8 @@ func (r *IndexedResult[T]) UnmarshalJSON(data []byte) error {
 	if wire.Index == nil {
 		return &InvalidResponseError{Message: "authorization result is missing its index"}
 	}
-	var result BatchResult[T]
-	if err := json.Unmarshal(data, &result); err != nil {
+	result, err := wire.outcome()
+	if err != nil {
 		return err
 	}
 	*r = IndexedResult[T]{Index: *wire.Index, ID: wire.ID, BatchResult: result}

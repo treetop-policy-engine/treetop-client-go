@@ -146,6 +146,8 @@ A failed item uses `{"status":"failed","error":"..."}`. Detailed success results
 `policy_id` with a `policy` array of `PermitPolicy` values. The client verifies counts, positions,
 IDs, per-result policy versions, known decisions, and matching-policy consistency before returning
 either response form.
+A successful item must omit `error`. A failed item must omit `result`.
+Each payload must appear exactly once and cannot be null.
 
 ## User-policy query
 

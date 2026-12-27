@@ -79,6 +79,7 @@ func FuzzBaseURL(f *testing.F) {
 }
 
 func FuzzAuthorizationResultJSON(f *testing.F) {
+	f.Add(`{"index":0,"status":"success","error":null,"result":{"decision":"Allow","policy_id":"p","version":{"hash":"h","loaded_at":"2026-09-03T07:00:00Z","label_set":null,"generation":0}}}`)
 	f.Add(`{"index":0,"status":"failed","error":"bad input"}`)
 	f.Add(`{"index":0,"status":"success","result":{"decision":"Deny","policy_id":"","version":{"hash":"abc","loaded_at":"2026-09-03T07:00:00Z","label_set":null,"generation":0}}}`)
 	f.Add(`{"index":0,"status":"success","result":{"decision":"Deny","policy_id":"","version":{"hash":"abc","loaded_at":"2026-09-03T07:00:00Z","label_set":"labels-v1","generation":18446744073709551615}}}`)

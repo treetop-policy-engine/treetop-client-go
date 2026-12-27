@@ -8,18 +8,33 @@ import (
 
 func TestBatchResultRequiresValidTaggedShape(t *testing.T) {
 	tests := []string{
-		`{"status":"success"}`,
-		`{"status":"failed"}`,
-		`{"status":"future","error":"nope"}`,
-		`{"status":"success","result":null}`,
+		`{"index":0,"status":"success"}`,
+		`{"index":0,"status":"failed"}`,
+		`{"index":0,"status":"future","error":"nope"}`,
+		`{"index":0,"status":"success","result":null}`,
+		`{"index":0,"status":"success","result":{},"error":null}`,
+		`{"index":0,"status":"success","result":{},"error":"bad"}`,
+		`{"index":0,"status":"failed","error":"bad","result":null}`,
+		`{"index":0,"status":"failed","error":null}`,
+		`{"index":0,"status":"success","result":{},"result":{}}`,
+		`{"index":0,"status":"failed","error":"a","error":"b"}`,
 	}
 	for _, input := range tests {
-		var result IndexedResult[AuthorizeDecisionBrief]
-		err := json.Unmarshal([]byte(input), &result)
-		var invalid *InvalidResponseError
-		if !errors.As(err, &invalid) {
-			t.Errorf("input %s: got %T %v, want *InvalidResponseError", input, err, err)
+		for _, target := range []any{new(BatchResult[struct{}]), new(IndexedResult[struct{}])} {
+			err := json.Unmarshal([]byte(input), target)
+			var invalid *InvalidResponseError
+			if !errors.As(err, &invalid) {
+				t.Errorf("%T input %s: got %T %v, want *InvalidResponseError", target, input, err, err)
+			}
 		}
+	}
+}
+
+func TestIndexedResultRequiresIndex(t *testing.T) {
+	var result IndexedResult[struct{}]
+	var invalid *InvalidResponseError
+	if err := json.Unmarshal([]byte(`{"status":"success","result":{}}`), &result); !errors.As(err, &invalid) {
+		t.Fatalf("got %T %v, want *InvalidResponseError", err, err)
 	}
 }
 
